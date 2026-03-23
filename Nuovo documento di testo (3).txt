@@ -1,0 +1,61 @@
+
+1. Mario
+SELECT * FROM clienti 
+WHERE nome = 'Mario';
+
+2. Anno 1982
+SELECT nome, cognome 
+FROM clienti 
+WHERE anno_di_nascita = 1982;
+
+3. Conteggio fatture con iva al 20
+SELECT COUNT(*) AS numero_fatture
+FROM fatture 
+WHERE iva = 20;
+
+4. Prodotti 2017 prod o commercio
+SELECT * FROM prodotti 
+WHERE EXTRACT(YEAR FROM data_attivazione) = 2017 
+  AND (in_produzione = "true" OR in_commercio = "true");
+
+5. Fatture per cliente con importo 1000
+SELECT * FROM fatture 
+JOIN clienti ON fatture.id_cliente = clienti.numero_cliente
+WHERE importo < 1000;
+
+6. Fatture con nome fornitore
+SELECT f.numero_fattura, f.importo, f.iva, f.data_fattura, s.denominazione
+FROM fatture f
+JOIN fornitori s ON f.numero_fornitore = s.numero_fornitore;
+
+7. Conteggio fatture con iva al 20 raggruppate per anno
+SELECT EXTRACT(YEAR FROM data_fattura) AS anno, COUNT(*) AS numero_fatture
+FROM fatture 
+WHERE iva = 20
+GROUP BY EXTRACT(YEAR FROM data_fattura);
+
+8. Somma importi fatture divise per anno
+SELECT EXTRACT(YEAR FROM data_fattura) AS anno, 
+       COUNT(*) AS numero_fatture, 
+       SUM(importo) AS somma_importi
+FROM fatture 
+GROUP BY EXTRACT(YEAR FROM data_fattura);
+
+9. EXTRA 1 
+SELECT EXTRACT(YEAR FROM data_fattura) AS anno
+FROM fatture 
+WHERE tipologia = 'A'
+GROUP BY EXTRACT(YEAR FROM data_fattura)
+HAVING COUNT(*) > 2;
+
+10. EXTRA 2
+SELECT c.regione_residenza, SUM(f.importo) AS totale_importi
+FROM fatture f
+JOIN clienti c ON f.id_cliente = c.numero_cliente
+GROUP BY c.regione_residenza;
+
+11. EXTRA 3
+SELECT COUNT(DISTINCT c.numero_cliente) AS numero_clienti
+FROM clienti c
+JOIN fatture f ON c.numero_cliente = f.id_cliente
+WHERE c.anno_di_nascita = 1980 AND f.importo > 50;
